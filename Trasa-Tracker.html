@@ -1,0 +1,1134 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+<title>Trasa — Trening &amp; Norweski</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700;9..144,900&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg-0:#0E2723;
+    --bg-1:#153731;
+    --bg-2:#1C433B;
+    --paper-dim:#C9C2AA;
+    --text:#F1ECDD;
+    --text-dim:#9FB6AC;
+    --amber:#E38B4F;
+    --amber-dim:#8A5A38;
+    --ice:#7FB3C4;
+    --ice-dim:#3F6672;
+    --moss:#93AE72;
+    --moss-dim:#516B3C;
+    --line: rgba(241,236,221,0.14);
+    --radius: 16px;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color: transparent;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(1200px 600px at 50% -10%, var(--bg-2), transparent 60%),
+      var(--bg-0);
+    color:var(--text);
+    font-family:'Space Grotesk', sans-serif;
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+  }
+  .app{
+    width:100%;
+    max-width:480px;
+    padding:22px 18px 60px;
+  }
+  .eyebrow{
+    font-size:11px;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    color:var(--text-dim);
+    margin:0 0 4px;
+  }
+  header{margin-bottom:18px;}
+  h1{
+    font-family:'Fraunces', serif;
+    font-weight:700;
+    font-size:28px;
+    line-height:1.1;
+    margin:0 0 2px;
+    letter-spacing:-.01em;
+  }
+  .date-line{
+    font-size:14px;
+    color:var(--text-dim);
+  }
+  .today-pill{
+    display:inline-block;
+    margin-top:8px;
+    font-size:11px;
+    font-weight:700;
+    letter-spacing:.05em;
+    text-transform:uppercase;
+    background:var(--amber-dim);
+    color:var(--amber);
+    padding:4px 10px;
+    border-radius:20px;
+    cursor:pointer;
+    border:1px solid var(--amber);
+  }
+
+  /* ---------- SYGNATURA: słupek trasy (streak marker) ---------- */
+  .signpost-wrap{
+    display:flex;
+    align-items:flex-end;
+    gap:16px;
+    margin:20px 0 22px;
+  }
+  .post{
+    position:relative;
+    width:14px;
+    height:92px;
+    border-radius:3px;
+    background:linear-gradient(180deg,#7A5230,#4E3420 70%,#3A2718);
+    box-shadow: inset -2px 0 3px rgba(0,0,0,.35), inset 2px 0 2px rgba(255,255,255,.06);
+    flex-shrink:0;
+  }
+  .post::before{
+    content:"";
+    position:absolute; left:50%; bottom:-6px;
+    transform:translateX(-50%);
+    width:26px; height:6px;
+    background:#2C1D10;
+    border-radius:3px;
+  }
+  .sign{
+    background: linear-gradient(180deg, var(--amber), #C9702F);
+    color:#2A1608;
+    border-radius:8px;
+    padding:10px 16px 12px;
+    box-shadow: 0 6px 14px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.25);
+    min-width:150px;
+    position:relative;
+  }
+  .sign::after{
+    content:"";
+    position:absolute; left:-9px; top:16px;
+    width:0;height:0;
+    border-top:7px solid transparent;
+    border-bottom:7px solid transparent;
+    border-right:9px solid #C9702F;
+  }
+  .sign .num{
+    font-family:'Fraunces', serif;
+    font-weight:900;
+    font-size:34px;
+    line-height:1;
+    display:block;
+  }
+  .sign .lbl{
+    font-size:10.5px;
+    letter-spacing:.12em;
+    text-transform:uppercase;
+    font-weight:600;
+    opacity:.85;
+  }
+
+  /* ---------- TYDZIEŃ: nawigacja ---------- */
+  .trail-card{
+    background:var(--bg-1);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:14px 14px 12px;
+    margin-bottom:20px;
+  }
+  .week-nav{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    margin-bottom:12px;
+  }
+  .week-nav .range{
+    font-size:12px;
+    color:var(--text-dim);
+    font-weight:600;
+    letter-spacing:.02em;
+  }
+  .week-nav button{
+    background:var(--bg-2);
+    border:1px solid var(--line);
+    color:var(--text);
+    width:28px;height:28px;
+    border-radius:8px;
+    font-size:14px;
+    cursor:pointer;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .trail{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    position:relative;
+    padding:0 2px;
+  }
+  .trail::before{
+    content:"";
+    position:absolute;
+    left:14px; right:14px; top:16px;
+    height:2px;
+    background:repeating-linear-gradient(90deg, var(--line) 0 6px, transparent 6px 11px);
+    z-index:0;
+  }
+  .stone{
+    position:relative;
+    z-index:1;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:5px;
+    width:32px;
+    background:none;
+    border:none;
+    cursor:pointer;
+    padding:0;
+    font-family:inherit;
+  }
+  .stone .dot{
+    width:32px;height:32px;
+    border-radius:50%;
+    background:var(--bg-2);
+    border:2px solid var(--line);
+    display:flex;align-items:center;justify-content:center;
+    font-size:12px;
+    font-weight:700;
+    color:var(--text-dim);
+    transition:all .2s ease;
+  }
+  .stone.selected .dot{
+    border-color:var(--amber);
+    box-shadow:0 0 0 3px rgba(227,139,79,.18);
+  }
+  .stone.is-today .dot::after{
+    content:"";
+    position:absolute;
+    width:5px;height:5px;
+    border-radius:50%;
+    background:var(--amber);
+    margin-top:20px;
+  }
+  .stone .wd{
+    font-size:10px;
+    color:var(--text-dim);
+    letter-spacing:.04em;
+  }
+  .stone.selected .wd{ color:var(--amber); font-weight:700;}
+
+  /* ---------- SEKCJE ZADAŃ ---------- */
+  .section{
+    margin-bottom:16px;
+  }
+  .section-head{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    margin-bottom:10px;
+  }
+  .chip{
+    width:8px;height:8px;border-radius:50%;
+    flex-shrink:0;
+  }
+  .chip.silownia{background:var(--amber);}
+  .chip.bieganie{background:var(--ice);}
+  .chip.norweski{background:var(--moss);}
+  .section-title{
+    font-size:13px;
+    font-weight:700;
+    letter-spacing:.03em;
+    text-transform:uppercase;
+    color:var(--text);
+  }
+  .task{
+    background:var(--bg-1);
+    border:1px solid var(--line);
+    border-radius:12px;
+    padding:12px 14px;
+    margin-bottom:8px;
+    transition: background .15s ease, border-color .15s ease;
+  }
+  .task.done{
+    background: rgba(147,174,114,.10);
+    border-color: rgba(147,174,114,.35);
+  }
+  .task-row{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    cursor:pointer;
+    user-select:none;
+  }
+  .task-row:active{ opacity:.85; }
+  .checkbox{
+    width:24px;height:24px;
+    border-radius:7px;
+    border:2px solid var(--paper-dim);
+    flex-shrink:0;
+    display:flex;align-items:center;justify-content:center;
+    font-size:14px;
+    color:transparent;
+    transition:all .18s ease;
+  }
+  .task.done .checkbox{
+    background:var(--moss);
+    border-color:var(--moss);
+    color:#12200A;
+  }
+  .task-label{
+    font-size:14.5px;
+    line-height:1.3;
+    flex:1;
+  }
+  .task.done .task-label{
+    color:var(--text-dim);
+    text-decoration: line-through;
+    text-decoration-color: rgba(241,236,221,.35);
+  }
+  .task-time{
+    font-family:'Fraunces', serif;
+    font-weight:600;
+    font-size:13px;
+    color:var(--text-dim);
+    min-width:40px;
+  }
+  .note-toggle{
+    background:none;
+    border:none;
+    color:var(--text-dim);
+    font-size:11px;
+    cursor:pointer;
+    padding:4px 2px;
+    flex-shrink:0;
+  }
+  .note-toggle:hover{ color:var(--ice); }
+  .note-preview{
+    font-size:12px;
+    color:var(--ice);
+    font-style:italic;
+    margin:6px 0 0 36px;
+    line-height:1.35;
+    cursor:pointer;
+  }
+  .note-box{
+    margin-top:10px;
+    display:none;
+  }
+  .note-box.open{ display:block; }
+  .note-box textarea{
+    width:100%;
+    background:var(--bg-2);
+    border:1px solid var(--line);
+    border-radius:8px;
+    color:var(--text);
+    font-family:'Space Grotesk', sans-serif;
+    font-size:13px;
+    padding:8px 10px;
+    resize:vertical;
+    min-height:44px;
+  }
+  .note-box .hint{
+    font-size:10.5px;
+    color:var(--text-dim);
+    margin-top:4px;
+  }
+
+  .plan-toggle{
+    background:none;
+    border:none;
+    color:var(--amber);
+    font-size:11.5px;
+    font-weight:700;
+    letter-spacing:.02em;
+    cursor:pointer;
+    padding:4px 2px;
+    flex-shrink:0;
+    white-space:nowrap;
+  }
+  .plan-toggle:hover{ color:#f2a56e; }
+  .plan-box{
+    margin-top:10px;
+    display:none;
+    border-top:1px solid var(--line);
+    padding-top:10px;
+  }
+  .plan-box.open{ display:block; }
+  .plan-item{
+    display:grid;
+    grid-template-columns: 1fr auto;
+    gap:2px 10px;
+    padding:8px 0;
+    border-bottom:1px dashed var(--line);
+  }
+  .plan-item:last-child{ border-bottom:none; padding-bottom:0; }
+  .plan-item .pn{
+    font-size:13px;
+    font-weight:600;
+    color:var(--text);
+    grid-column:1;
+  }
+  .plan-item .ps{
+    font-family:'Fraunces', serif;
+    font-weight:700;
+    font-size:12.5px;
+    color:var(--amber);
+    grid-column:2;
+    text-align:right;
+    white-space:nowrap;
+  }
+  .plan-item .pr{
+    font-size:11px;
+    color:var(--text-dim);
+    grid-column:1 / -1;
+  }
+
+  .rest-note{
+    font-size:13.5px;
+    color:var(--text-dim);
+    background:var(--bg-1);
+    border:1px dashed var(--line);
+    border-radius:12px;
+    padding:14px;
+    text-align:center;
+    font-style:italic;
+    font-family:'Fraunces', serif;
+  }
+
+  .tue-toggle{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    background:var(--bg-2);
+    border-radius:10px;
+    padding:8px 10px;
+    margin-bottom:10px;
+    font-size:12px;
+    color:var(--text-dim);
+  }
+  .tue-toggle button{
+    background:var(--ice-dim);
+    color:var(--text);
+    border:none;
+    border-radius:7px;
+    padding:6px 10px;
+    font-family:'Space Grotesk',sans-serif;
+    font-size:11.5px;
+    font-weight:600;
+    cursor:pointer;
+  }
+
+  /* ---------- STATS ---------- */
+  .stats{
+    display:grid;
+    grid-template-columns:1fr 1fr 1fr;
+    gap:10px;
+    margin-top:22px;
+  }
+  .stat{
+    background:var(--bg-1);
+    border:1px solid var(--line);
+    border-radius:12px;
+    padding:14px 8px;
+    text-align:center;
+  }
+  .stat .n{
+    font-family:'Fraunces', serif;
+    font-weight:700;
+    font-size:22px;
+    display:block;
+  }
+  .stat.si .n{color:var(--amber);}
+  .stat.bi .n{color:var(--ice);}
+  .stat.no .n{color:var(--moss);}
+  .stat .l{
+    font-size:9.5px;
+    letter-spacing:.06em;
+    text-transform:uppercase;
+    color:var(--text-dim);
+    margin-top:3px;
+    display:block;
+  }
+
+  .toast{
+    position:fixed;
+    left:50%; bottom:24px;
+    transform:translateX(-50%) translateY(20px);
+    background:var(--moss);
+    color:#12200A;
+    padding:12px 20px;
+    border-radius:30px;
+    font-weight:700;
+    font-size:14px;
+    box-shadow:0 8px 20px rgba(0,0,0,.4);
+    opacity:0;
+    pointer-events:none;
+    transition:all .3s ease;
+    white-space:nowrap;
+  }
+  .toast.show{
+    opacity:1;
+    transform:translateX(-50%) translateY(0);
+  }
+
+  .footnote{
+    text-align:center;
+    font-size:11px;
+    color:var(--text-dim);
+    margin-top:26px;
+    line-height:1.5;
+  }
+
+  .backup-row{
+    display:flex;
+    gap:10px;
+    margin-top:22px;
+  }
+  .backup-btn{
+    flex:1;
+    background:var(--bg-1);
+    border:1px solid var(--line);
+    color:var(--text-dim);
+    font-family:'Space Grotesk', sans-serif;
+    font-size:11.5px;
+    font-weight:600;
+    padding:10px;
+    border-radius:10px;
+    cursor:pointer;
+  }
+  .backup-btn:active{ opacity:.8; }
+
+  @media (prefers-reduced-motion: reduce){
+    *{transition:none !important;}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header>
+    <p class="eyebrow" id="dateLine">—</p>
+    <h1 id="dayTitle">Trasa dnia</h1>
+    <span class="today-pill" id="todayPill" style="display:none;">← wróć do dziś</span>
+  </header>
+
+  <div class="signpost-wrap">
+    <div class="post"></div>
+    <div class="sign">
+      <span class="num" id="streakNum">0</span>
+      <span class="lbl">dni passy</span>
+    </div>
+  </div>
+
+  <div class="trail-card">
+    <div class="week-nav">
+      <button id="prevWeek">‹</button>
+      <span class="range" id="weekRange">—</span>
+      <button id="nextWeek">›</button>
+    </div>
+    <div class="trail" id="trail"></div>
+  </div>
+
+  <div id="tueToggleHolder"></div>
+
+  <div class="section" id="silowniaSection">
+    <div class="section-head"><span class="chip silownia"></span><span class="section-title">Siłownia</span></div>
+    <div id="silowniaTasks"></div>
+  </div>
+
+  <div class="section" id="bieganieSection">
+    <div class="section-head"><span class="chip bieganie"></span><span class="section-title">Bieganie</span></div>
+    <div id="bieganieTasks"></div>
+  </div>
+
+  <div class="section">
+    <div class="section-head"><span class="chip norweski"></span><span class="section-title">Norweski · 3× dziennie</span></div>
+    <div id="norweskiTasks"></div>
+  </div>
+
+  <div class="stats">
+    <div class="stat si"><span class="n" id="statSilownia">0</span><span class="l">treningi</span></div>
+    <div class="stat bi"><span class="n" id="statBieganie">0</span><span class="l">biegi</span></div>
+    <div class="stat no"><span class="n" id="statNorweski">0</span><span class="l">lekcje norw.</span></div>
+  </div>
+
+  <div class="backup-row">
+    <button class="backup-btn" id="exportBtn">Kopia zapasowa</button>
+    <button class="backup-btn" id="importBtn">Wgraj kopię</button>
+  </div>
+
+  <p class="footnote">Dane zapisują się automatycznie w pamięci tej przeglądarki na tym telefonie.<br>Korzystaj zawsze z tej samej ikony na ekranie głównym — inaczej urządzenie może traktować plik jako nowy i nie znajdzie zapisanych danych.</p>
+</div>
+
+<textarea id="backupArea" style="display:none;"></textarea>
+
+<div class="toast" id="toast">Dzień zaliczony! 🔥</div>
+
+<script>
+(function(){
+
+const WEEKDAYS = ['Poniedziałek','Wtorek','Środa','Czwartek','Piątek','Sobota','Niedziela'];
+const WEEKDAYS_SHORT = ['Pn','Wt','Śr','Cz','Pt','So','Nd'];
+const MONTHS = ['stycznia','lutego','marca','kwietnia','maja','czerwca','lipca','sierpnia','września','października','listopada','grudnia'];
+
+const NORWESKI_TASKS = [
+  {id:'n9', time:'09:00', label:'Norweski — 20 min'},
+  {id:'n13', time:'13:00', label:'Norweski — 20 min'},
+  {id:'n16', time:'16:00', label:'Norweski — 20 min'},
+];
+
+const EXERCISE_PLANS = {
+  pull: [
+    {n:'Martwy ciąg klasyczny', s:'4 x 6–8', r:'Przerwa 2–2,5 min · technika przed ciężarem'},
+    {n:'Podciąganie nachwytem / wyciąg górny szeroki', s:'4 x 8–10', r:'Przerwa 90 s · asysta gumą jeśli trzeba'},
+    {n:'Wiosłowanie sztangą / hantlami w opadzie', s:'3 x 10–12', r:'Przerwa 90 s'},
+    {n:'Wiosłowanie wąskim uchwytem na wyciągu', s:'3 x 10–12', r:'Przerwa 75 s · ściągnięcie łopatek'},
+    {n:'Face pull na wyciągu', s:'3 x 12–15', r:'Przerwa 60 s'},
+    {n:'Uginanie ramion ze sztangą', s:'3 x 10–12', r:'Przerwa 60 s · pełny zakres ruchu'},
+    {n:'Uginanie młotkowe (hammer curls)', s:'3 x 10–12', r:'Przerwa 60 s'},
+  ],
+  push: [
+    {n:'Wyciskanie sztangi płasko', s:'4 x 8–10', r:'Przerwa 2 min · kontrola opuszczania'},
+    {n:'Wyciskanie hantli na ławce skośnej', s:'3 x 10–12', r:'Przerwa 90 s · kąt 30°'},
+    {n:'Wyciskanie żołnierskie (OHP)', s:'3 x 8–10', r:'Przerwa 90 s · core napięty'},
+    {n:'Unoszenie hantli bokiem', s:'3 x 12–15', r:'Przerwa 60 s · lekki ciężar, czysta technika'},
+    {n:'Rozpiętki na maszynie / wyciągu', s:'3 x 12–15', r:'Przerwa 60 s'},
+    {n:'Wyciskanie francuskie (triceps)', s:'3 x 10–12', r:'Przerwa 75 s'},
+    {n:'Prostowanie ramion na wyciągu (linka)', s:'3 x 12–15', r:'Przerwa 60 s'},
+  ],
+  sroda: [
+    {n:'Wyciskanie hantli nad głowę siedząc (OHP)', s:'3 x 10–12', r:'Przerwa 90 s'},
+    {n:'Unoszenie hantli bokiem + przód (superseria)', s:'3 x 12–15 / 12–15', r:'Przerwa 60 s · bez przerwy między bok→przód'},
+    {n:'Uginanie ramion na modlitewniku (Scott)', s:'3 x 10–12', r:'Przerwa 60 s'},
+    {n:'Uginanie młotkowe stojąc', s:'3 x 10–12', r:'Przerwa 60 s'},
+    {n:'Triceps na wyciągu (chwyt odwrotny)', s:'3 x 12–15', r:'Przerwa 60 s'},
+    {n:'Francuski jednorącz znad głowy', s:'3 x 12–15', r:'Przerwa 60 s'},
+    {n:'Face pull / odwrotne rozpiętki', s:'3 x 15', r:'Przerwa 45 s'},
+    {n:'Plank (deska)', s:'3 x 40–60 s', r:'Przerwa 45 s · biodra w linii'},
+    {n:'Unoszenie nóg w zwisie', s:'3 x 10–15', r:'Przerwa 60 s · bez rozkołysania'},
+    {n:'Cable crunch (klęk, wyciąg górny)', s:'3 x 12–15', r:'Przerwa 60 s'},
+    {n:'Rosyjskie skręty z obciążeniem', s:'3 x 16–20', r:'Przerwa 45 s'},
+  ],
+  legs: [
+    {n:'Przysiad ze sztangą (tylny)', s:'4 x 8–10', r:'Przerwa 2–2,5 min · baza siłowa'},
+    {n:'Wykroki chodzone z hantlami', s:'3 x 10–12 / noga', r:'Przerwa 90 s'},
+    {n:'Rumuński martwy ciąg jednonóż', s:'3 x 10 / noga', r:'Przerwa 75 s · stabilizacja biodra'},
+    {n:'Przysiad bułgarski (split squat)', s:'3 x 10–12 / noga', r:'Przerwa 90 s'},
+    {n:'Uginanie nóg leżąc / siedząc', s:'3 x 12–15', r:'Przerwa 60 s'},
+    {n:'Wspięcia na palce stojąc', s:'4 x 15–20', r:'Przerwa 45 s'},
+    {n:'Hip thrust', s:'3 x 10–12', r:'Przerwa 90 s'},
+  ],
+};
+
+function tasksForWeekday(idx, tueType){
+  // idx: 0=Poniedziałek ... 6=Niedziela
+  switch(idx){
+    case 0: return {
+      gym:[{id:'pull', label:'PULL — plecy + biceps'}],
+      run:[{id:'bieg_reg', label:'Bieg 5 km — regeneracyjny', hasNote:true, placeholder:'np. 5.1 km, 28:40, tempo 5:37/km, HR śr. 148'}]
+    };
+    case 1: return {
+      gym:[],
+      run: tueType === 'B'
+        ? [{id:'podbiegi', label:'Podbiegi — 8–10× pod górę', hasNote:true, placeholder:'np. 9 powtórzeń, 70 m, wysiłek 90%, HR max 172'}]
+        : [{id:'interwaly', label:'Interwały — 6–8×400 m', hasNote:true, placeholder:'np. 7×400 m w 1:48, przerwa 90 s, tempo śr. 4:32/km'}]
+    };
+    case 2: return {
+      gym:[{id:'sroda', label:'Słabsze partie (barki/ramiona) + brzuch', hasNote:true, placeholder:'np. OHP 25 kg×10, uginanie 14 kg×12, face pull 20 kg×15'}],
+      run:[]
+    };
+    case 3: return {
+      gym:[],
+      run:[{id:'dlugie', label:'Długie wybieganie 10–12 km', hasNote:true, placeholder:'np. 11.2 km, 1:09:30, tempo 6:12/km, HR śr. 151'}]
+    };
+    case 4: return {
+      gym:[{id:'push', label:'PUSH — klatka + barki + triceps', hasNote:true, placeholder:'np. Wyciskanie 70 kg×8, OHP 30 kg×9, triceps 25 kg×12'}],
+      run:[{id:'bieg_spok', label:'Bieg 5 km — spokojny', hasNote:true, placeholder:'np. 5.0 km, 29:10, tempo 5:50/km, HR śr. 143'}]
+    };
+    case 5: return {
+      gym:[{id:'legs', label:'LEGS — nogi funkcjonalnie', hasNote:true, placeholder:'np. Przysiad 90 kg×8, wykroki 16 kg×12/noga, RDL 20 kg×10'}],
+      run:[]
+    };
+    default: return { gym:[], run:[] }; // Niedziela
+  }
+}
+function gymNote(idx){
+  const t = tasksForWeekday(idx, 'A');
+  return t.gym[0] && t.gym[0].placeholder;
+}
+
+function fmtDate(d){
+  const y=d.getFullYear(), m=String(d.getMonth()+1).padStart(2,'0'), day=String(d.getDate()).padStart(2,'0');
+  return `${y}-${m}-${day}`;
+}
+function mondayIndex(d){ return (d.getDay()+6)%7; }
+function addDays(d,n){ const nd=new Date(d); nd.setDate(nd.getDate()+n); return nd; }
+function stripTime(d){ const nd=new Date(d); nd.setHours(0,0,0,0); return nd; }
+function getMonday(d){ return addDays(stripTime(d), -mondayIndex(d)); }
+function sameDate(a,b){ return fmtDate(a)===fmtDate(b); }
+
+// ---------- storage helpers ----------
+async function getVal(key, fallback){
+  try{
+    const v = localStorage.getItem(key);
+    return v !== null ? v : fallback;
+  }catch(e){ return fallback; }
+}
+async function setVal(key, value){
+  try{ localStorage.setItem(key, value); }catch(e){ /* ignore */ }
+}
+async function getDayRecord(dateStr){
+  const raw = await getVal('day:'+dateStr, null);
+  if(!raw) return {checks:{}, notes:{}};
+  try{
+    const parsed = JSON.parse(raw);
+    return {checks: parsed.checks||{}, notes: parsed.notes||{}};
+  }catch(e){ return {checks:{}, notes:{}}; }
+}
+async function saveDayRecord(dateStr, rec){
+  await setVal('day:'+dateStr, JSON.stringify(rec));
+}
+async function getTotals(){
+  const raw = await getVal('stats:totals', null);
+  if(!raw) return {silownia:0, bieganie:0, norweski:0};
+  try{ return JSON.parse(raw); }catch(e){ return {silownia:0,bieganie:0,norweski:0}; }
+}
+async function saveTotals(t){ await setVal('stats:totals', JSON.stringify(t)); }
+
+async function computeRequiredCount(dateStr, tueType){
+  const d = new Date(dateStr+'T00:00:00');
+  const idx = mondayIndex(d);
+  const t = tasksForWeekday(idx, tueType);
+  return t.gym.length + t.run.length + NORWESKI_TASKS.length;
+}
+
+async function isDateComplete(dateStr, tueType){
+  const rec = await getDayRecord(dateStr);
+  const required = await computeRequiredCount(dateStr, tueType);
+  if(required === 0) return false;
+  const done = Object.values(rec.checks).filter(Boolean).length;
+  return done >= required;
+}
+
+// ---------- main state ----------
+const todayReal = stripTime(new Date());
+const todayStr = fmtDate(todayReal);
+
+let tueType = 'A';
+let viewWeekMonday = getMonday(todayReal);
+let selectedDate = new Date(todayReal);
+let selectedRecord = {checks:{}, notes:{}};
+let selectedTasks = null;
+let openNotes = {}; // in-memory: which task note boxes are expanded
+let openPlans = {}; // in-memory: which exercise-plan boxes are expanded
+
+async function init(){
+  tueType = await getVal('settings:tuesdayType', 'A');
+  await loadSelectedDay();
+  await renderAll();
+}
+
+async function loadSelectedDay(){
+  const dStr = fmtDate(selectedDate);
+  selectedRecord = await getDayRecord(dStr);
+  selectedTasks = tasksForWeekday(mondayIndex(selectedDate), tueType);
+  openNotes = {};
+  openPlans = {};
+}
+
+async function renderAll(){
+  renderHeader();
+  renderTueToggle();
+  renderSections();
+  await renderTrail();
+  await renderStats();
+  await renderStreak();
+}
+
+function renderHeader(){
+  const dStr = fmtDate(selectedDate);
+  const label = `${selectedDate.getDate()} ${MONTHS[selectedDate.getMonth()]} ${selectedDate.getFullYear()}`;
+  document.getElementById('dateLine').textContent = label;
+  document.getElementById('dayTitle').textContent = WEEKDAYS[mondayIndex(selectedDate)];
+  const pill = document.getElementById('todayPill');
+  if(dStr !== todayStr){
+    pill.style.display = 'inline-block';
+  } else {
+    pill.style.display = 'none';
+  }
+}
+
+function renderTueToggle(){
+  const holder = document.getElementById('tueToggleHolder');
+  const idx = mondayIndex(selectedDate);
+  if(idx !== 1){ holder.innerHTML=''; return; }
+  const label = tueType === 'B' ? 'Ten tydzień: Podbiegi' : 'Ten tydzień: Interwały';
+  holder.innerHTML = `
+    <div class="tue-toggle">
+      <span>${label} · zmień po zakończeniu tygodnia</span>
+      <button id="tueBtn">Przełącz</button>
+    </div>`;
+  document.getElementById('tueBtn').addEventListener('click', async ()=>{
+    tueType = tueType === 'B' ? 'A' : 'B';
+    await setVal('settings:tuesdayType', tueType);
+    selectedTasks = tasksForWeekday(idx, tueType);
+    renderTueToggle();
+    renderSections();
+    await renderTrail();
+  });
+}
+
+function buildNoteBox(task, done){
+  const wrap = document.createElement('div');
+  wrap.className = 'note-box' + (openNotes[task.id] ? ' open' : '');
+  const existing = selectedRecord.notes[task.id] || '';
+  wrap.innerHTML = `
+    <textarea rows="2" placeholder="${task.placeholder||'Notatka...'}">${existing}</textarea>
+    <div class="hint">Zapisuje się automatycznie</div>
+  `;
+  const ta = wrap.querySelector('textarea');
+  let timer=null;
+  ta.addEventListener('input', ()=>{
+    clearTimeout(timer);
+    timer = setTimeout(async ()=>{
+      selectedRecord.notes[task.id] = ta.value;
+      await saveDayRecord(fmtDate(selectedDate), selectedRecord);
+      renderNotePreview(task.id, previewHolderFor(task.id));
+    }, 400);
+  });
+  return wrap;
+}
+
+function previewHolderFor(id){
+  return document.querySelector(`.note-preview[data-id="${id}"]`);
+}
+function renderNotePreview(id, el){
+  if(!el) return;
+  const txt = selectedRecord.notes[id];
+  if(txt && txt.trim()){
+    el.style.display = 'block';
+    el.textContent = txt.length > 70 ? txt.slice(0,70)+'…' : txt;
+  } else {
+    el.style.display = 'none';
+  }
+}
+
+function makeTaskEl(task, category){
+  const done = !!selectedRecord.checks[task.id];
+  const el = document.createElement('div');
+  el.className = 'task' + (done ? ' done' : '');
+
+  const row = document.createElement('div');
+  row.className = 'task-row';
+  row.innerHTML = `<span class="checkbox">✓</span><span class="task-label">${task.label}</span>`;
+  row.addEventListener('click', ()=> toggleTask(task, category, el));
+
+  const plan = EXERCISE_PLANS[task.id];
+  if(plan){
+    const planBtn = document.createElement('button');
+    planBtn.className = 'plan-toggle';
+    planBtn.textContent = 'Plan ▾';
+    planBtn.addEventListener('click', (e)=>{
+      e.stopPropagation();
+      openPlans[task.id] = !openPlans[task.id];
+      const box = el.querySelector('.plan-box');
+      const isOpen = openPlans[task.id];
+      box.classList.toggle('open', isOpen);
+      planBtn.textContent = isOpen ? 'Plan ▴' : 'Plan ▾';
+    });
+    row.appendChild(planBtn);
+  }
+
+  if(task.hasNote){
+    const noteBtn = document.createElement('button');
+    noteBtn.className = 'note-toggle';
+    noteBtn.textContent = '📝';
+    noteBtn.addEventListener('click', (e)=>{
+      e.stopPropagation();
+      openNotes[task.id] = !openNotes[task.id];
+      el.querySelector('.note-box').classList.toggle('open', openNotes[task.id]);
+    });
+    row.appendChild(noteBtn);
+  }
+  el.appendChild(row);
+
+  if(plan){
+    const planBox = document.createElement('div');
+    planBox.className = 'plan-box' + (openPlans[task.id] ? ' open' : '');
+    plan.forEach(ex=>{
+      const item = document.createElement('div');
+      item.className = 'plan-item';
+      item.innerHTML = `<span class="pn">${ex.n}</span><span class="ps">${ex.s}</span><span class="pr">${ex.r}</span>`;
+      planBox.appendChild(item);
+    });
+    el.appendChild(planBox);
+  }
+
+  if(task.hasNote){
+    const preview = document.createElement('p');
+    preview.className = 'note-preview';
+    preview.setAttribute('data-id', task.id);
+    preview.style.display = 'none';
+    preview.addEventListener('click', ()=>{
+      openNotes[task.id] = true;
+      el.querySelector('.note-box').classList.add('open');
+    });
+    el.appendChild(preview);
+
+    const noteBox = buildNoteBox(task, done);
+    el.appendChild(noteBox);
+    renderNotePreview(task.id, preview);
+  }
+
+  return el;
+}
+
+function categoryOfId(idx, id){
+  const gymIds=['pull','sroda','push','legs'];
+  if(gymIds.includes(id)) return 'silownia';
+  if(id.startsWith('n')) return 'norweski';
+  return 'bieganie';
+}
+
+function renderSections(){
+  const silHolder = document.getElementById('silowniaTasks');
+  const bieHolder = document.getElementById('bieganieTasks');
+  const norHolder = document.getElementById('norweskiTasks');
+  silHolder.innerHTML=''; bieHolder.innerHTML=''; norHolder.innerHTML='';
+
+  const idx = mondayIndex(selectedDate);
+  const silSection = document.getElementById('silowniaSection');
+  const bieSection = document.getElementById('bieganieSection');
+
+  if(selectedTasks.gym.length === 0){
+    silSection.querySelector('.section-title').textContent = 'Siłownia — dzień wolny';
+    const rest = document.createElement('div');
+    rest.className='rest-note';
+    rest.textContent = 'Wolne od siłowni — regeneracja.';
+    silHolder.appendChild(rest);
+  } else {
+    silSection.querySelector('.section-title').textContent = 'Siłownia';
+    selectedTasks.gym.forEach(t=> silHolder.appendChild(makeTaskEl(t, 'silownia')));
+  }
+
+  if(selectedTasks.run.length === 0){
+    bieSection.querySelector('.section-title').textContent = 'Bieganie — dzień wolny';
+    const rest = document.createElement('div');
+    rest.className='rest-note';
+    rest.textContent = idx===5 ? 'Zasada: dzień nóg — 0 biegania.' :
+                        idx===6 ? 'Zasada: dzień po nogach — 0 biegania.' :
+                        'Wolne od biegania.';
+    bieHolder.appendChild(rest);
+  } else {
+    bieSection.querySelector('.section-title').textContent = 'Bieganie';
+    selectedTasks.run.forEach(t=> bieHolder.appendChild(makeTaskEl(t, 'bieganie')));
+  }
+
+  NORWESKI_TASKS.forEach(t=>{
+    const done = !!selectedRecord.checks[t.id];
+    const el = document.createElement('div');
+    el.className = 'task' + (done ? ' done' : '');
+    const row = document.createElement('div');
+    row.className = 'task-row';
+    row.innerHTML = `<span class="checkbox">✓</span><span class="task-time">${t.time}</span><span class="task-label">${t.label}</span>`;
+    row.addEventListener('click', ()=> toggleTask(t, 'norweski', el));
+    el.appendChild(row);
+    norHolder.appendChild(el);
+  });
+}
+
+async function toggleTask(task, category, el){
+  const wasCompleteBefore = isRecordComplete(selectedRecord);
+  const newVal = !selectedRecord.checks[task.id];
+  selectedRecord.checks[task.id] = newVal;
+  await saveDayRecord(fmtDate(selectedDate), selectedRecord);
+
+  const totals = await getTotals();
+  const delta = newVal ? 1 : -1;
+  if(category==='silownia') totals.silownia = Math.max(0, (totals.silownia||0)+delta);
+  if(category==='bieganie') totals.bieganie = Math.max(0, (totals.bieganie||0)+delta);
+  if(category==='norweski') totals.norweski = Math.max(0, (totals.norweski||0)+delta);
+  await saveTotals(totals);
+
+  el.classList.toggle('done', newVal);
+
+  await renderTrail();
+  await renderStats();
+  await renderStreak();
+
+  const nowComplete = isRecordComplete(selectedRecord);
+  if(!wasCompleteBefore && nowComplete && fmtDate(selectedDate)===todayStr){
+    showToast('Dzień zaliczony! 🔥');
+  }
+}
+
+function isRecordComplete(rec){
+  const required = selectedTasks.gym.length + selectedTasks.run.length + NORWESKI_TASKS.length;
+  if(required===0) return false;
+  const done = Object.values(rec.checks).filter(Boolean).length;
+  return done >= required;
+}
+
+let toastTimer=null;
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=> t.classList.remove('show'), 2200);
+}
+
+async function renderTrail(){
+  const holder = document.getElementById('trail');
+  holder.innerHTML = '';
+
+  const monday = viewWeekMonday;
+  const sunday = addDays(monday, 6);
+  const rangeLabel = `${monday.getDate()} ${MONTHS[monday.getMonth()].slice(0,3)} – ${sunday.getDate()} ${MONTHS[sunday.getMonth()].slice(0,3)}`;
+  document.getElementById('weekRange').textContent = rangeLabel;
+
+  for(let i=0; i<7; i++){
+    const d = addDays(monday, i);
+    const dStr = fmtDate(d);
+    const idx = i;
+    let done=0, required=0;
+    if(dStr === fmtDate(selectedDate)){
+      required = selectedTasks.gym.length + selectedTasks.run.length + NORWESKI_TASKS.length;
+      done = Object.values(selectedRecord.checks).filter(Boolean).length;
+    } else {
+      const rec = await getDayRecord(dStr);
+      required = await computeRequiredCount(dStr, tueType);
+      done = Object.values(rec.checks).filter(Boolean).length;
+    }
+    const frac = required>0 ? Math.min(1, done/required) : 0;
+
+    const stone = document.createElement('button');
+    stone.className = 'stone'
+      + (dStr===fmtDate(selectedDate) ? ' selected' : '')
+      + (dStr===todayStr ? ' is-today' : '');
+    stone.addEventListener('click', async ()=>{
+      selectedDate = d;
+      await loadSelectedDay();
+      await renderAll();
+    });
+
+    const dot = document.createElement('div');
+    dot.className='dot';
+    if(frac>=1){
+      dot.style.background = 'var(--moss)';
+      dot.style.borderColor = 'var(--moss)';
+      dot.style.color = '#12200A';
+      dot.textContent = '✓';
+    } else if(frac>0){
+      dot.style.background = `linear-gradient(180deg, rgba(147,174,114,${0.25+frac*0.5}), var(--bg-2))`;
+      dot.style.borderColor = 'var(--moss-dim)';
+      dot.textContent = String(d.getDate());
+      dot.style.fontSize='10px';
+    } else {
+      dot.textContent = String(d.getDate());
+      dot.style.fontSize='10px';
+      dot.style.color = 'var(--text-dim)';
+    }
+    const wd = document.createElement('div');
+    wd.className='wd';
+    wd.textContent = WEEKDAYS_SHORT[idx];
+    stone.appendChild(dot);
+    stone.appendChild(wd);
+    holder.appendChild(stone);
+  }
+}
+
+async function renderStats(){
+  const totals = await getTotals();
+  document.getElementById('statSilownia').textContent = totals.silownia||0;
+  document.getElementById('statBieganie').textContent = totals.bieganie||0;
+  document.getElementById('statNorweski').textContent = totals.norweski||0;
+}
+
+async function renderStreak(){
+  let streak = 0;
+  const todayRec = sameDate(selectedDate, todayReal) ? selectedRecord : await getDayRecord(todayStr);
+  const todayReqIdx = mondayIndex(todayReal);
+  const todayTasksReal = tasksForWeekday(todayReqIdx, tueType);
+  const todayRequired = todayTasksReal.gym.length + todayTasksReal.run.length + NORWESKI_TASKS.length;
+  const todayDone = Object.values(todayRec.checks).filter(Boolean).length;
+  if(todayRequired>0 && todayDone >= todayRequired) streak = 1;
+
+  let cursor = addDays(todayReal, -1);
+  let guard = 0;
+  while(guard < 400){
+    const dStr = fmtDate(cursor);
+    const complete = await isDateComplete(dStr, tueType);
+    if(!complete) break;
+    streak++;
+    cursor = addDays(cursor, -1);
+    guard++;
+  }
+  document.getElementById('streakNum').textContent = streak;
+}
+
+// ---------- nav events ----------
+document.getElementById('prevWeek').addEventListener('click', async ()=>{
+  viewWeekMonday = addDays(viewWeekMonday, -7);
+  selectedDate = addDays(selectedDate, -7);
+  await loadSelectedDay();
+  await renderAll();
+});
+document.getElementById('nextWeek').addEventListener('click', async ()=>{
+  viewWeekMonday = addDays(viewWeekMonday, 7);
+  selectedDate = addDays(selectedDate, 7);
+  await loadSelectedDay();
+  await renderAll();
+});
+document.getElementById('todayPill').addEventListener('click', async ()=>{
+  selectedDate = new Date(todayReal);
+  viewWeekMonday = getMonday(todayReal);
+  await loadSelectedDay();
+  await renderAll();
+});
+
+document.getElementById('exportBtn').addEventListener('click', ()=>{
+  const dump = {};
+  for(let i=0; i<localStorage.length; i++){
+    const k = localStorage.key(i);
+    dump[k] = localStorage.getItem(k);
+  }
+  const json = JSON.stringify(dump);
+  const ta = document.getElementById('backupArea');
+  ta.value = json;
+  ta.style.display = 'block';
+  ta.style.width = '100%';
+  ta.style.height = '90px';
+  ta.style.marginTop = '10px';
+  ta.select();
+  try{
+    document.execCommand('copy');
+    showToast('Skopiowano — wklej w notatkach 📋');
+  }catch(e){
+    showToast('Zaznacz i skopiuj tekst poniżej 👇');
+  }
+});
+
+document.getElementById('importBtn').addEventListener('click', async ()=>{
+  const pasted = prompt('Wklej tutaj wcześniej skopiowaną kopię zapasową:');
+  if(!pasted) return;
+  try{
+    const dump = JSON.parse(pasted);
+    Object.keys(dump).forEach(k => localStorage.setItem(k, dump[k]));
+    showToast('Dane przywrócone ✅');
+    tueType = await getVal('settings:tuesdayType', 'A');
+    await loadSelectedDay();
+    await renderAll();
+  }catch(e){
+    alert('Nie udało się odczytać kopii — sprawdź, czy wklejony tekst jest kompletny.');
+  }
+});
+
+init();
+})();
+</script>
+</body>
+</html>
